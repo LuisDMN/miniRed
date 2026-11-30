@@ -1,109 +1,66 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Models\User;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\LikeController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\ProfileController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+|--------------------------------------------------------------------------
+| Rutas web de MiniRed
+|--------------------------------------------------------------------------
+| Todas las rutas aquí reciben el middleware "web" (sesión, cookies, CSRF).
+*/
 
-// GET: pedir/leer información (mostrar una página)
-Route::get('/saludo', function () {
-    return '¡Hola, MiniRed!';
-});
+// --- Página de inicio -------------------------------------------------
+// El muro (lista de posts) es la portada de la app.
+Route::get('/', [PostController::class, 'index'])->name('home');
 
-// Responde solo a GET o POST
-Route::match(['get', 'post'], '/buscar', function () {
-    return 'Búsqueda en MiniRed';
-});
+// --- Autenticación ----------------------------------------------------
+// En un proyecto real estas rutas las aporta un starter kit (Breeze/Jetstream).
+// Aquí solo dejamos un recordatorio de dónde vivirían.
+require __DIR__ . '/auth.php';
 
-// Responde a CUALQUIER verbo (úsalo con cuidado)
-Route::any('/ping', function () {
-    return 'pong';
-});
-// 3.1 Closure (función anónima)
-Route::get('/acerca', function () {
-    return 'MiniRed es un proyecto educativo.';
-});
+// --- Perfil público de usuario ---------------------------------------
+// Binding por columna "name": /users/ana carga el User con name = ana.
+Route::get('/users/{user:name}', [ProfileController::class, 'show'])
+    ->name('profile.show');
 
-// 3.2 Devolver una vista directamente
-// Route::view(uri, nombre_de_la_vista, datos_opcionales)
-Route::view('/bienvenida', 'bienvenida');
-
-Route::view('/creditos', 'creditos', ['anio' => 2026]);
-
-// 4.1 Parámetros obligatorios
-Route::get('/posts/{id}', function (string $id) {
-    return "Mostrando el post número $id";
-});
-
-Route::get('/users/{usuario}/posts/{post}', function ($usuario, $post) {
-    return "Post $post del usuario $usuario";
-});
-
-// 4.2 Parámetros opcionales
-Route::get('/perfil/{nombre?}', function (?string $nombre = 'invitado') {
-    return "Perfil de: $nombre";
-}); 
-
-// 4.3 Restricciones con where
-// El id debe ser solo dígitos
-Route::get('/posts/{id}', function (string $id) {
-    return "Post $id";
-})->where('id', '[0-9]+');
-
-// El nombre de usuario: solo letras y números
-/*Route::get('/users/{nombre}', function (string $nombre) {
-    return "Usuario $nombre";
-})->where('nombre', '[A-Za-z0-9]+');*/
-
-// Atajos (helpers) para los casos comunes
-Route::get('/posts/{id}', fn ($id) => "Post $id")
-    ->whereNumber('id');          // solo números
-
-/*Route::get('/users/{nombre}', fn ($n) => "User $n")
-    ->whereAlpha('nombre');        // solo letras*/
-
-Route::get('/tag/{slug}', fn ($s) => $s)
-    ->whereAlphaNumeric('slug');   // letras y números      
-
-// 5.1 Rutas de redirección definidas directamente
-Route::redirect('/inicio', '/posts');     // /inicio -> /posts (302)
-Route::permanentRedirect('/old', '/posts'); // 301
-
-// 6.1 Grupo con prefix (prefijo de URI)
-Route::prefix('admin')->group(function () {
-    Route::get('/posts', fn () => 'Admin: posts');   // URL real: /admin/posts
-    Route::get('/users', fn () => 'Admin: users');   // URL real: /admin/users
-});
-
-// 6.2 Grupo con name (prefijo de nombre)
-Route::name('admin.')->group(function () {
-    Route::get('/panel', fn () => 'Panel')->name('panel'); // nombre: admin.panel
-});
-
+/*
+| A partir de aquí, TODO requiere estar autenticado.
+| Agrupamos con middleware "auth" para no repetirlo en cada ruta.
+*/
 Route::middleware('auth')->group(function () {
-    Route::get('/posts/create', [PostController::class, 'create']);
-    Route::post('/posts', [PostController::class, 'store']);
-});
-Route::controller(PostController::class)->group(function () {
-    Route::get('/posts', 'index');
-    Route::get('/posts/{post}', 'show');
-    Route::post('/posts', 'store');
-});
-Route::middleware('auth')
-    ->prefix('posts')
-    ->name('posts.')
-    ->controller(PostController::class)
-    ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
-    });
 
-    // 7.2 Binding por otra columna (no por id)
-// Busca el User cuya columna "name" valga el valor de la URL
-Route::get('/users/{user:name}', function (User $user) {
-    return view('users.show', ['user' => $user]);
+    // --- CRUD de publicaciones (las 7 rutas de recurso) --------------
+    // Genera: posts.index, create, store, show, edit, update, destroy.
+    Route::resource('posts', PostController::class);
+
+    // --- Comentarios: solo crear y borrar ---------------------------
+    // Van anidados bajo un post: /posts/{post}/comments
+    Route::prefix('posts/{post}')
+        ->name('posts.')
+        ->controller(CommentController::class)
+        ->group(function () {
+            Route::post('/comments', 'store')->name('comments.store');
+        });
+
+    // Borrar un comentario por su propio id.
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+        ->name('comments.destroy');
+
+    // --- Likes: dar y quitar "me gusta" a un post -------------------
+    Route::post('/posts/{post}/like', [LikeController::class, 'store'])
+        ->name('posts.like');
+    Route::delete('/posts/{post}/like', [LikeController::class, 'destroy'])
+        ->name('posts.unlike');
+
+    // --- Seguir / dejar de seguir usuarios --------------------------
+    // FollowController es un Single Action Controller (ver Guía 02).
+    Route::post('/users/{user}/follow', FollowController::class)
+        ->name('users.follow');
+    Route::delete('/users/{user}/follow', [FollowController::class, 'destroy'])
+        ->name('users.unfollow');
 });
-// /users/ana  -> carga el User con name = "ana"
