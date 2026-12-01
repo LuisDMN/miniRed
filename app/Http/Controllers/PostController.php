@@ -44,18 +44,30 @@ class PostController extends Controller
      * POST /posts
      * Guía 07: la validación vive ahora en StorePostRequest.
      */
+        /**
+     * POST /posts
+     * Guía 07 (StorePostRequest) + Guía 08 (subida de imagen).
+     */
     public function store(StorePostRequest $request)
     {
-        // Tomamos solo el texto validado.
+        // 1) Validación: la hace StorePostRequest (texto + imagen opcional).
         $datos = $request->validated();
 
-        // (La subida de la imagen se verá en la Guía 08. Por ahora el texto.)
-        auth()->user()->posts()->create([
-            'body' => $datos['body'],
+        // 2) Si subió imagen, la guardamos y tomamos su ruta.
+        $rutaImagen = null;
+        if ($request->hasFile('image')) {
+            $rutaImagen = $request->file('image')->store('posts', 'public');
+        }
+
+        // 3) Creamos el post con la ruta (o null si no hubo imagen).
+        Post::create([
+            'user_id' => auth()->id(),
+            'body'    => $datos['body'],
+            'image'   => $rutaImagen,
         ]);
 
         return redirect()->route('posts.index')
-                         ->with('status', 'Publicación creada correctamente.');
+                         ->with('status', 'Publicación creada.');
     }
 
     /**
@@ -114,17 +126,27 @@ class PostController extends Controller
      * DELETE /posts/{post}
      * Elimina el post (y su imagen del disco, si tenía).
      */
-    public function destroy(Post $post): RedirectResponse
+        // Borra el post y su imagen asociada.
+    public function destroy(Post $post)
     {
-        $this->authorize('delete', $post); // solo el autor
-
         if ($post->image) {
             Storage::disk('public')->delete($post->image);
         }
 
         $post->delete();
 
-        return redirect()->route('posts.index')
-            ->with('ok', 'Publicación eliminada.');
+        return back()->with('status', 'Publicación eliminada.');
+    }
+
+    // Descarga la imagen del post (fuerza descarga).
+    public function descargarImagenPost(Post $post)
+    {
+        // Si el post no tiene imagen, devolvemos 404.
+        abort_unless($post->image, 404, 'Este post no tiene imagen.');
+
+        return Storage::disk('public')->download(
+            $post->image,
+            'minired-post-' . $post->id . '.jpg'
+        );
     }
 }

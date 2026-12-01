@@ -13,8 +13,12 @@
     <p>{{ $post->body }}</p>
 
     {{-- Imagen opcional del post --}}
-    @if ($post->image)
-        <img src="{{ $post->image }}" alt="Imagen de la publicación" width="300">
+        @if ($post->image)
+        <img src="{{ Storage::url($post->image) }}"
+             alt="Imagen de la publicación" style="max-width:400px;">
+
+        {{-- Enlace para DESCARGAR la imagen --}}
+        <a href="{{ route('posts.descargar', $post) }}">Descargar imagen</a>
     @endif
 
     <footer>

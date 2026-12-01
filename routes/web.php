@@ -36,7 +36,7 @@ Route::middleware('auth')->group(function () {
 
     // --- CRUD de publicaciones (las 7 rutas de recurso) --------------
     // Genera: posts.index, create, store, show, edit, update, destroy.
-        Route::resource('posts', PostController::class)
+    Route::resource('posts', PostController::class)
         ->except(['edit', 'update', 'destroy']);
 
     // Editar y borrar: ADEMÁS de estar logueado, hay que ser el DUEÑO.
@@ -75,4 +75,16 @@ Route::middleware('auth')->group(function () {
         ->name('users.follow');
     Route::delete('/users/{user}/follow', [FollowController::class, 'destroy'])
         ->name('users.unfollow');
+    // --- Guía 08: archivos ---------------------------------------------
+    // Descarga de la imagen del post.
+    Route::get('/posts/{post}/descargar',
+        [PostController::class, 'descargarImagenPost'])->name('posts.descargar');
+
+    // Avatar: formulario (vista de la guía 08 mostrada con Route::view, Guía 01 §3.2)
+    Route::view('/profile/edit', 'profile.edit')->name('profile.edit');
+
+    // Avatar: procesar la subida.
+    Route::put('/perfil/avatar', [ProfileController::class, 'updateAvatar'])
+         ->name('profile.avatar');
+
 });
