@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\StorePostRequest;
 
 class PostController extends Controller
 {
@@ -39,26 +40,22 @@ class PostController extends Controller
      * POST /posts
      * Valida los datos y guarda el nuevo post del usuario autenticado.
      */
-    public function store(Request $request): RedirectResponse
+       /**
+     * POST /posts
+     * Guía 07: la validación vive ahora en StorePostRequest.
+     */
+    public function store(StorePostRequest $request)
     {
-        // 1. Validación: si falla, Laravel vuelve atrás con los errores.
-        $datos = $request->validate([
-            'body'  => ['required', 'string', 'max:1000'],
-            'image' => ['nullable', 'image', 'max:2048'], // máx. 2 MB
+        // Tomamos solo el texto validado.
+        $datos = $request->validated();
+
+        // (La subida de la imagen se verá en la Guía 08. Por ahora el texto.)
+        auth()->user()->posts()->create([
+            'body' => $datos['body'],
         ]);
 
-        // 2. Si subieron imagen, la guardamos y nos quedamos con su ruta.
-        if ($request->hasFile('image')) {
-            $datos['image'] = $request->file('image')->store('posts', 'public');
-        }
-
-        // 3. Creamos el post asociado al usuario logueado.
-        //    La relación posts() asigna user_id automáticamente.
-        $request->user()->posts()->create($datos);
-
-        // 4. Patrón PRG: redirigimos con mensaje de éxito.
         return redirect()->route('posts.index')
-            ->with('ok', 'Publicación creada con éxito.');
+                         ->with('status', 'Publicación creada correctamente.');
     }
 
     /**

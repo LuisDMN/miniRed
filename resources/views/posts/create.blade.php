@@ -1,38 +1,43 @@
-{{-- resources/views/posts/create.blade.php --}}
 @extends('layouts.app')
 
-@section('titulo', 'Nueva publicación')
-
 @section('contenido')
-    <h2>Crear publicación</h2>
+<h1>Nueva publicación</h1>
 
-    {{-- Resumen de errores (opcional) --}}
-    @if ($errors->any())
+{{-- Bloque de errores general --}}
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <strong>Revisa el formulario:</strong>
         <ul>
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
         </ul>
-    @endif
+    </div>
+@endif
 
-    <form method="POST" action="/posts">
-        @csrf
+{{-- enctype es necesario porque luego subiremos imagen --}}
+<form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
+    @csrf
 
+    <div>
         <label for="body">¿Qué estás pensando?</label>
-        {{-- old('body') repuebla el campo si la validación falló --}}
-        <textarea id="body" name="body">{{ old('body') }}</textarea>
+        {{-- old('body') repuebla el texto si hubo error --}}
+        <textarea name="body" id="body" rows="4">{{ old('body') }}</textarea>
 
-        {{-- Error específico del campo body --}}
         @error('body')
-            <p>{{ $message }}</p>
+            <span class="text-red-500">{{ $message }}</span>
         @enderror
+    </div>
 
-        <label for="image">URL de imagen (opcional)</label>
-        <input type="text" id="image" name="image" value="{{ old('image') }}">
+    <div>
+        <label for="image">Imagen (opcional)</label>
+        <input type="file" name="image" id="image">
+
         @error('image')
-            <p>{{ $message }}</p>
+            <span class="text-red-500">{{ $message }}</span>
         @enderror
+    </div>
 
-        <button type="submit">Publicar</button>
-    </form>
+    <button type="submit">Publicar</button>
+</form>
 @endsection

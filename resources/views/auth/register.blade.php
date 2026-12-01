@@ -1,47 +1,48 @@
-{{-- resources/views/auth/register.blade.php --}}
 @extends('layouts.app')
 
-@section('titulo', 'Crear cuenta')
-
 @section('contenido')
-    <h2>Crear una cuenta en MiniRed</h2>
+<h1>Crear cuenta</h1>
 
-    {{-- Bloque para mostrar TODOS los errores de validación juntos --}}
-    @if($errors->any())
-        <ul style="color:red">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    @endif
+<form action="{{ route('register') }}" method="POST" enctype="multipart/form-data">
+    @csrf
 
-    <form method="POST" action="{{ route('register') }}">
-        @csrf  {{-- protección CSRF obligatoria --}}
+    <div>
+        <label for="name">Nombre</label>
+        <input type="text" name="name" id="name" value="{{ old('name') }}">
+        @error('name') <span class="text-red-500">{{ $message }}</span> @enderror
+    </div>
 
-        <p>
-            <label for="name">Nombre</label><br>
-            {{-- old('name') repone lo que el usuario había escrito si falla la validación --}}
-            <input type="text" id="name" name="name" value="{{ old('name') }}" required>
-        </p>
+    <div>
+        <label for="email">Correo electrónico</label>
+        <input type="email" name="email" id="email" value="{{ old('email') }}">
+        @error('email') <span class="text-red-500">{{ $message }}</span> @enderror
+    </div>
 
-        <p>
-            <label for="email">Correo electrónico</label><br>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" required>
-        </p>
+    <div>
+        <label for="password">Contraseña</label>
+        {{-- Nota: password NO se repuebla con old() por seguridad --}}
+        <input type="password" name="password" id="password">
+        @error('password') <span class="text-red-500">{{ $message }}</span> @enderror
+    </div>
 
-        <p>
-            <label for="password">Contraseña</label><br>
-            <input type="password" id="password" name="password" required>
-        </p>
+    <div>
+        <label for="password_confirmation">Repite la contraseña</label>
+        {{-- Este nombre EXACTO es el que espera la regla "confirmed" --}}
+        <input type="password" name="password_confirmation" id="password_confirmation">
+    </div>
 
-        <p>
-            <label for="password_confirmation">Confirmar contraseña</label><br>
-            {{-- este campo DEBE llamarse password_confirmation para la regla 'confirmed' --}}
-            <input type="password" id="password_confirmation" name="password_confirmation" required>
-        </p>
+    <div>
+        <label for="bio">Biografía (opcional)</label>
+        <textarea name="bio" id="bio" rows="3">{{ old('bio') }}</textarea>
+        @error('bio') <span class="text-red-500">{{ $message }}</span> @enderror
+    </div>
 
-        <button type="submit">Registrarme</button>
-    </form>
+    <div>
+        <label for="avatar">Foto de perfil (opcional)</label>
+        <input type="file" name="avatar" id="avatar">
+        @error('avatar') <span class="text-red-500">{{ $message }}</span> @enderror
+    </div>
 
-    <p>¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a></p>
+    <button type="submit">Registrarme</button>
+</form>
 @endsection

@@ -33,4 +33,21 @@
             Ver {{ $post->comments_count ?? $post->comments->count() }} comentarios
         </a>
     </footer>
+            @auth
+            <form action="{{ route('posts.comments.store', $post) }}" method="POST">
+                @csrf
+                {{-- Campo oculto que indica a qué post pertenece el comentario --}}
+                <input type="hidden" name="post_id" value="{{ $post->id }}">
+
+                <input type="text" name="body"
+                       value="{{ old('body') }}"
+                       placeholder="Escribe un comentario...">
+
+                @error('body')
+                    <span class="text-red-500">{{ $message }}</span>
+                @enderror
+
+                <button type="submit">Comentar</button>
+            </form>
+        @endauth
 </article>
