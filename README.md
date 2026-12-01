@@ -1,58 +1,82 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MiniRed — Proyecto Unidad III (Desarrollo Web Orientado a IA · 702-B)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Red social sencilla hecha con **Laravel 13** y **Blade**, siguiendo las guías 01 a 08 de la unidad:
+rutas, controladores, vistas, modelos/migraciones, autenticación manual, middleware,
+validación con Form Requests y carga/descarga de archivos.
 
-## About Laravel
+## Requisitos (en WSL2 con Ubuntu)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 o superior con las extensiones: `sqlite3`, `mbstring`, `xml`, `curl`, `zip`, `gd`
+- Composer 2
+- Git
+- VS Code con la extensión **WSL**
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Para revisar: `php -v`, `php -m` y `composer -V`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalación
 
-## Learning Laravel
+Ejecuta los comandos **uno por uno** dentro de la terminal de Ubuntu (WSL):
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Clonar el proyecto (en tu carpeta de Linux, no en `/mnt/c`, porque es mucho más rápido):
+   ```
+   cd ~
+   git clone URL_DEL_REPOSITORIO miniRed
+   cd miniRed
+   ```
+2. Instalar las dependencias de PHP (crea la carpeta `vendor/`):
+   ```
+   composer install
+   ```
+3. Crear tu archivo de configuración:
+   ```
+   cp .env.example .env
+   ```
+4. Generar la clave de la aplicación:
+   ```
+   php artisan key:generate
+   ```
+5. Crear el archivo de la base de datos SQLite:
+   ```
+   touch database/database.sqlite
+   ```
+6. Crear las tablas y cargar datos de prueba (11 usuarios y 30 posts):
+   ```
+   php artisan migrate --seed
+   ```
+7. Hacer visibles las imágenes subidas:
+   ```
+   php artisan storage:link
+   ```
+8. Levantar el servidor:
+   ```
+   php artisan serve
+   ```
+9. Abrir en el navegador: http://127.0.0.1:8000
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Para abrir el proyecto en VS Code, desde la carpeta del proyecto: `code .`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Usuario de prueba
 
-## Agentic Development
+- Correo: `demo@minired.test`
+- Contraseña: `password`
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+También puedes registrar tu propia cuenta en **Registrarse**.
 
-```bash
-composer require laravel/boost --dev
+## Qué se puede probar
 
-php artisan boost:install
-```
+| Función | Dónde |
+|---|---|
+| Feed con paginación | `/` |
+| Registro / login / logout | `/register`, `/login` |
+| Publicar con imagen (máx. 2 MB, JPG o PNG) | `/posts/create` |
+| Comentar | Formulario debajo de cada post |
+| Cambiar foto de perfil | `/profile/edit` |
+| Descargar la imagen de un post | Enlace "Descargar imagen" |
+| Solo el autor puede editar o borrar (middleware `owner`) | `/posts/{id}/edit` → 403 si no es tuyo |
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Pendientes (no vienen en las guías)
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Vistas `posts.show` y `posts.edit`, y el uso de `authorize()` (Policies) en `PostController`
+- `ProfileController@show` (perfil público `/users/{nombre}`)
+- `LikeController` (botón "Me gusta") y `CommentController@destroy`
+- Guardar el avatar del formulario de registro
