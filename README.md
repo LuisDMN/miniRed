@@ -20,7 +20,7 @@ Ejecuta los comandos **uno por uno** dentro de la terminal de Ubuntu (WSL):
 1. Clonar el proyecto (en tu carpeta de Linux, no en `/mnt/c`, porque es mucho más rápido):
    ```
    cd ~
-   git clone URL_DEL_REPOSITORIO miniRed
+   git clone https://github.com/LuisDMN/miniRed.git miniRed
    cd miniRed
    ```
 2. Instalar las dependencias de PHP (crea la carpeta `vendor/`):
