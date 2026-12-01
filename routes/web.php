@@ -36,7 +36,19 @@ Route::middleware('auth')->group(function () {
 
     // --- CRUD de publicaciones (las 7 rutas de recurso) --------------
     // Genera: posts.index, create, store, show, edit, update, destroy.
-    Route::resource('posts', PostController::class);
+        Route::resource('posts', PostController::class)
+        ->except(['edit', 'update', 'destroy']);
+
+    // Editar y borrar: ADEMÁS de estar logueado, hay que ser el DUEÑO.
+    // Encadenamos 'auth' (del grupo) + 'owner'.
+    Route::get('/posts/{post}/edit', [PostController::class, 'edit'])
+        ->middleware('owner')->name('posts.edit');
+
+    Route::put('/posts/{post}', [PostController::class, 'update'])
+        ->middleware('owner')->name('posts.update');
+
+    Route::delete('/posts/{post}', [PostController::class, 'destroy'])
+        ->middleware('owner')->name('posts.destroy');
 
     // --- Comentarios: solo crear y borrar ---------------------------
     // Van anidados bajo un post: /posts/{post}/comments
