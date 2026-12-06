@@ -55,12 +55,9 @@ Ejecuta los comandos **uno por uno** dentro de la terminal de Ubuntu (WSL):
    ```
    npm install
    ```
-9. Configurar Reverb (WebSockets). Esto agrega las variables `REVERB_*` a tu `.env`:
-   ```
-   php artisan reverb:install
-   ```
-   Para comprobarlo: `grep -E "BROADCAST_CONNECTION|REVERB" .env`. Debe decir
-   `BROADCAST_CONNECTION=reverb` y tener valores en `REVERB_APP_KEY`, `REVERB_HOST` y `REVERB_PORT`.
+9. Reverb (WebSockets) ya viene configurado en el `.env.example` para uso local.
+   Para comprobarlo: `grep -E "BROADCAST_CONNECTION|REVERB_HOST" .env`
+   debe mostrar `BROADCAST_CONNECTION=reverb` y `REVERB_HOST="localhost"`.
 
 10. Levantar MiniRed: se necesitan **3 terminales**, cada una con un comando:
     ```
@@ -72,7 +69,7 @@ Ejecuta los comandos **uno por uno** dentro de la terminal de Ubuntu (WSL):
     ```
     npm run dev
     ```
-"Iniciar sesión en http://127.0.0.1:8000/login: te llevará directo a la SPA (/app)".
+11. Iniciar sesión en http://127.0.0.1:8000/login: te llevará directo a la SPA (`/app`).
 
 ## Usuario de prueba
 
