@@ -72,7 +72,7 @@ Ejecuta los comandos **uno por uno** dentro de la terminal de Ubuntu (WSL):
     ```
     npm run dev
     ```
-11. Iniciar sesión en http://127.0.0.1:8000/login y abrir la SPA en **http://127.0.0.1:8000/app**
+"Iniciar sesión en http://127.0.0.1:8000/login: te llevará directo a la SPA (/app)".
 
 ## Usuario de prueba
 
