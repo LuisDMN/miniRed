@@ -19,7 +19,9 @@ const emit = defineEmits(['like'])
         :size="42"
       />
       <div>
-        <p class="font-semibold">{{ post.author?.name }}</p>
+          <RouterLink :to="`/users/${post.author?.id}`" class="font-semibold hover:text-rose-500">
+          {{ post.author?.name }}
+        </RouterLink>
         <p class="text-xs text-gray-500">{{ post.created_human }}</p>
       </div>
     </header>
@@ -39,7 +41,9 @@ const emit = defineEmits(['like'])
         :count="post.likes_count"
         @toggle="emit('like', post)"
       />
-      <span>💬 {{ post.comments_count }}</span>
+          <RouterLink :to="`/posts/${post.id}`" class="hover:text-rose-500">
+        💬 {{ post.comments_count }}
+      </RouterLink>
     </footer>
   </article>
 </template>
