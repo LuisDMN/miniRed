@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
+import echo from '../lib/echo'
 import { storeToRefs } from 'pinia'
 import { useFeedStore } from '../stores/feed'
 import api from '../lib/api'
@@ -10,11 +11,19 @@ const feed = useFeedStore()
 // Desestructuramos SIN perder reactividad.
 const { posts, loading } = storeToRefs(feed)
 
-// Al entrar a la página: cargamos el feed desde la API.
+
+// Al entrar: cargar el feed y suscribirse al canal "feed".
 onMounted(() => {
   feed.load()
-  // Guía 08: aquí nos suscribiremos al canal "feed" de Reverb
+  echo.channel('feed')
+    // El punto indica que usamos un broadcastAs() personalizado.
+    .listen('.PostCreated', (e) => {
+      feed.prepend(e.post) // llega un post de OTRO usuario y aparece solo
+    })
 })
+
+// Al salir de la página: abandonar el canal.
+onUnmounted(() => echo.leave('feed'))
 
 // Al publicar: creamos y mostramos el post de inmediato.
 async function handleCreate(body) {

@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
+import echo from '../lib/echo'
 import { useRoute } from 'vue-router'
 import api from '../lib/api'
 import PostCard from '../components/PostCard.vue'
@@ -28,13 +29,41 @@ async function load(id) {
     loading.value = false
   }
 }
+// --- Tiempo real (Guía 08): canal dinámico "posts.{id}" ---
+let canalActual = null
+
+// Agrega un comentario SIN duplicarlo (puede llegar por HTTP y por WebSocket).
+function agregarComentario(comment) {
+  if (!post.value || post.value.comments.some((c) => c.id === comment.id)) return
+  post.value.comments.unshift(comment)
+  post.value.comments_count++
+}
+
+// Sintoniza el canal del post actual (y abandona el anterior, si había).
+function escuchar(id) {
+  if (canalActual) echo.leave(canalActual)
+  canalActual = `posts.${id}`
+  echo.channel(canalActual)
+    .listen('.CommentCreated', (e) => agregarComentario(e.comment))
+}
 
 // route.params.id contiene el número del post (/app/posts/5 → id = "5")
-onMounted(() => load(route.params.id))
+onMounted(() => {
+  load(route.params.id)
+  escuchar(route.params.id)
+})
 
-// Guía 03: si el id cambia sin salir de la página, recargamos
+// Guía 03: si el id cambia sin salir de la página, recargamos y cambiamos de canal
 watch(() => route.params.id, (nuevoId) => {
-  if (route.name === 'post' && nuevoId) load(nuevoId)
+  if (route.name === 'post' && nuevoId) {
+    load(nuevoId)
+    escuchar(nuevoId)
+  }
+})
+
+// Al salir: abandonar el canal (lo que abres en onMounted, ciérralo en onUnmounted)
+onUnmounted(() => {
+  if (canalActual) echo.leave(canalActual)
 })
 
 async function handleLike(p) {
@@ -50,8 +79,7 @@ async function comentar() {
   sending.value = true
   try {
     const { data } = await api.post(`/api/posts/${post.value.id}/comments`, { body: texto })
-    post.value.comments.unshift(data.data)
-    post.value.comments_count++
+    agregarComentario(data.data) // sin duplicar si ya llegó por WebSocket
     newComment.value = '' // el input se vacía solo
   } finally {
     sending.value = false

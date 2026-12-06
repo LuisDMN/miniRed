@@ -7,6 +7,7 @@ use App\Http\Requests\StorePostRequest;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use App\Events\PostCreated;
 
 class PostController extends Controller
 {
@@ -39,6 +40,8 @@ class PostController extends Controller
         ]);
 
         $post->load('user')->loadCount(['likes', 'comments']);
+        // Dispara el evento -> Reverb lo transmite por el canal "feed" (Guía 08).
+        PostCreated::dispatch($post);
 
         // 201 = "creado" (el diagrama de la Guía 08 lo muestra)
         return (new PostResource($post))->response()->setStatusCode(201);

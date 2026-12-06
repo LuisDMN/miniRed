@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CommentResource;
 use App\Models\Post;
 use Illuminate\Http\Request;
+use App\Events\CommentCreated;
 
 class CommentController extends Controller
 {
@@ -23,6 +24,8 @@ class CommentController extends Controller
         ]);
 
         $comment->load('user');
+        // Avisa en vivo a quien esté viendo este post (canal "posts.{id}").
+        CommentCreated::dispatch($comment);
 
         return (new CommentResource($comment))->response()->setStatusCode(201);
     }
