@@ -6,6 +6,8 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\ProfileController;
+use Illuminate\Http\Request;
+use App\Http\Resources\UserResource;
 
 /*
 |--------------------------------------------------------------------------
@@ -86,5 +88,14 @@ Route::middleware('auth')->group(function () {
     // Avatar: procesar la subida.
     Route::put('/perfil/avatar', [ProfileController::class, 'updateAvatar'])
          ->name('profile.avatar');
+    
+        // --- SPA (Unidad IV, Guía 06) ---------------------------------------
+    // routes/web.php — una sola ruta atiende todo lo de /app
+    Route::get('/app/{any?}', function (Request $request) {
+        // devuelve la cáscara donde Vue monta la interfaz
+        return view('spa', [
+            'user' => new UserResource($request->user()),
+        ]);
+    })->where('any', '.*')->name('spa');
 
 });
