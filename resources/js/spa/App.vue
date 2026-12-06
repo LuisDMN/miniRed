@@ -1,11 +1,13 @@
 <script setup>
-// Componente raíz. Temporal: en la Guía 05 tendrá el layout dinámico
-// y en la Guía 06 el <RouterView /> en lugar de FeedPage fija.
-import FeedPage from './pages/FeedPage.vue'
+import { computed } from 'vue'
+import { useRoute, RouterView } from 'vue-router'
+// Elige el layout según la ruta actual (route.meta.layout)
+const route = useRoute()
+const layout = computed(() => route.meta.layout ?? 'div')
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl px-4 py-6">
-    <FeedPage />
-  </div>
+  <component :is="layout">   <!-- dibuja el layout elegido -->
+    <RouterView />           <!-- la página entra en el slot -->
+  </component>
 </template>

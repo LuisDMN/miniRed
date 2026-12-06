@@ -1,6 +1,9 @@
 // Punto de entrada de la SPA de MiniRed (Guía 00).
-// Más adelante aquí se registrarán Pinia (Guía 07) y el router (Guía 06).
 import { createApp } from 'vue'
 import App from './App.vue'
+import router from './router'
 
-createApp(App).mount('#app')
+createApp(App)
+  .use(router) // habilita RouterLink, RouterView, useRoute...
+  // Guía 07: aquí irá .use(createPinia())
+  .mount('#app')
