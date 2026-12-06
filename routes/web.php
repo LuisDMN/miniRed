@@ -8,6 +8,7 @@ use App\Http\Controllers\FollowController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use App\Http\Resources\UserResource;
+use App\Http\Controllers\Api;
 
 /*
 |--------------------------------------------------------------------------
@@ -97,5 +98,16 @@ Route::middleware('auth')->group(function () {
             'user' => new UserResource($request->user()),
         ]);
     })->where('any', '.*')->name('spa');
+
+        // --- API JSON para la SPA (Unidad IV, Fase A) -----------------------
+    // Misma sesión por cookie del login: no hacen falta tokens (Guía 06).
+    Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/feed', [Api\PostController::class, 'index'])->name('feed');
+        Route::post('/posts', [Api\PostController::class, 'store'])->name('posts.store');
+        Route::get('/posts/{post}', [Api\PostController::class, 'show'])->name('posts.show');
+        Route::post('/posts/{post}/like', [Api\LikeController::class, 'toggle'])->name('posts.like');
+        Route::post('/posts/{post}/comments', [Api\CommentController::class, 'store'])->name('posts.comments.store');
+        Route::get('/users/{user}', [Api\UserController::class, 'show'])->name('users.show');
+    });
 
 });
