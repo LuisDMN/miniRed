@@ -95,7 +95,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/app/{any?}', function (Request $request) {
         // devuelve la cáscara donde Vue monta la interfaz
         return view('spa', [
-            'user' => new UserResource($request->user()),
+            // Misma forma que la API: { data: {...} } (la lee el auth store de la Guía 07)
+            'user' => (new UserResource($request->user()))->response()->getData(true),
         ]);
     })->where('any', '.*')->name('spa');
 

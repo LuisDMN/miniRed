@@ -1,45 +1,32 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useFeedStore } from '../stores/feed'
+import api from '../lib/api'
 import NewPostForm from '../components/NewPostForm.vue'
 import PostCard from '../components/PostCard.vue'
 
-// PÁGINA: la pieza más grande. Junta NewPostForm y varias PostCard (Guía 04).
-// En la Guía 07 los datos vendrán del store "feed" en lugar de fetch.
+const feed = useFeedStore()
+// Desestructuramos SIN perder reactividad.
+const { posts, loading } = storeToRefs(feed)
 
-const posts = ref([])
-const loading = ref(false)
-
-const headers = {
-  Accept: 'application/json',
-  'Content-Type': 'application/json',
-  'X-CSRF-TOKEN': window.MiniRed.csrfToken,
-}
-
-onMounted(async () => {
-  loading.value = true
-  try {
-    const respuesta = await fetch('/api/feed', { headers })
-    posts.value = (await respuesta.json()).data
-  } finally {
-    loading.value = false
-  }
+// Al entrar a la página: cargamos el feed desde la API.
+onMounted(() => {
+  feed.load()
+  // Guía 08: aquí nos suscribiremos al canal "feed" de Reverb
 })
 
+// Al publicar: creamos y mostramos el post de inmediato.
 async function handleCreate(body) {
-  const respuesta = await fetch('/api/posts', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ body }),
-  })
-  if (!respuesta.ok) throw new Error('No se pudo publicar')
-  posts.value.unshift((await respuesta.json()).data)
+  const post = await feed.create(body)
+  feed.prepend(post)
 }
 
+// Like: igual que en la Guía 02, ahora con lib/api
 async function handleLike(post) {
-  const respuesta = await fetch(`/api/posts/${post.id}/like`, { method: 'POST', headers })
-  const datos = await respuesta.json()
-  post.liked_by_me = datos.liked_by_me
-  post.likes_count = datos.likes_count
+  const { data } = await api.post(`/api/posts/${post.id}/like`)
+  post.liked_by_me = data.liked_by_me
+  post.likes_count = data.likes_count
 }
 </script>
 
@@ -47,7 +34,9 @@ async function handleLike(post) {
   <div class="space-y-4">
     <NewPostForm @submit="handleCreate" />
 
-    <p v-if="loading" class="text-center text-sm text-gray-500">Cargando publicaciones…</p>
+    <p v-if="loading && posts.length === 0" class="text-center text-sm text-gray-500">
+      Cargando publicaciones…
+    </p>
 
     <PostCard
       v-for="post in posts"

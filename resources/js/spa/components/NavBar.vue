@@ -1,10 +1,14 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import UserAvatar from './UserAvatar.vue'
+import { useAuthStore } from '../stores/auth'
 
 // Barra superior de MiniRed. Vive en DefaultLayout, así que aparece en todas las páginas.
 // En la Guía 07 el usuario vendrá del store "auth" (auth.user).
-const user = window.MiniRed.user
+
+
+// "Quién soy" viene del store auth (Guía 07), ya no de window directamente.
+const auth = useAuthStore()
 const csrfToken = window.MiniRed.csrfToken
 </script>
 
@@ -19,9 +23,10 @@ const csrfToken = window.MiniRed.csrfToken
       <div class="flex items-center gap-4">
         <!-- Guía 08: aquí irá <RealtimeIndicator /> ("● En vivo") -->
 
+       
         <!-- el destino puede construirse con datos -->
-        <RouterLink :to="`/users/${user.id}`">
-          <UserAvatar :name="user.name" :src="user.avatar_url" :size="32" />
+        <RouterLink :to="`/users/${auth.user.id}`">
+          <UserAvatar :name="auth.user.name" :src="auth.user.avatar_url" :size="32" />
         </RouterLink>
 
         <!-- Logout: el POST /logout de la Guía 05 del backend (con @csrf → _token) -->
