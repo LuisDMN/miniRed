@@ -1,51 +1,47 @@
 <script setup>
-import { ref } from 'vue'
-import UserAvatar from './components/UserAvatar.vue'
-import CommentList from './components/CommentList.vue'
+import { ref, onMounted } from 'vue'
+import PostCard from './components/PostCard.vue'
 
-// --- Prueba TEMPORAL de la Guía 01 (se reemplaza en la Guía 05) ---
+// --- Prueba TEMPORAL de la Guía 02 (se reemplaza en la Guía 05) ---
+// Este componente hace de "página": es quien llama al servidor.
 
-// Interpolación
-const nombre = 'Ada'
+const posts = ref([])
 
-// Reactividad con ref(): el contador de la guía
-const contador = ref(0)
-function sumar() {
-  contador.value++
+// Al montarse, pedimos el feed a la API (Fase A). onMounted se ve en la Guía 03.
+onMounted(async () => {
+  const respuesta = await fetch('/api/feed', {
+    headers: { Accept: 'application/json' },
+  })
+  const json = await respuesta.json()
+  posts.value = json.data.slice(0, 5) // solo 5 para la prueba
+})
+
+// PostCard emitió 'like' con el post: aquí sí llamamos al servidor.
+async function handleLike(post) {
+  const respuesta = await fetch(`/api/posts/${post.id}/like`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'X-CSRF-TOKEN': window.MiniRed.csrfToken, // token de la Guía 00
+    },
+  })
+  const datos = await respuesta.json()
+
+  // El PADRE actualiza el dato; PostCard y LikeButton se repintan solos.
+  post.liked_by_me = datos.liked_by_me
+  post.likes_count = datos.likes_count
 }
-
-// El usuario real, inyectado por Laravel en window.MiniRed (Guía 00)
-const yo = window.MiniRed.user
-
-// Comentarios de ejemplo (en la Guía 06 vendrán de la API)
-const comentarios = ref([
-  { id: 1, body: '¡Qué buen post!', created_human: 'hace 2 minutos',
-    author: { name: yo.name, avatar_url: yo.avatar_url } },
-  { id: 2, body: 'Totalmente de acuerdo.', created_human: 'hace 1 minuto',
-    author: { name: 'Fatima Torp', avatar_url: 'https://via.placeholder.com/80?text=F' } },
-])
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl space-y-6 p-6">
-    <!-- Interpolación -->
-    <p>Hola, {{ nombre }}</p>
+  <div class="mx-auto max-w-2xl space-y-4 p-6">
+    <h1 class="text-2xl font-black">Mini<span class="text-rose-500">Red</span></h1>
 
-    <!-- El contador: en el template NO se escribe .value -->
-    <div>
-      <p>Llevas {{ contador }} clics</p>
-      <button class="rounded bg-rose-500 px-3 py-1 text-white" @click="sumar">Sumar</button>
-    </div>
-
-    <!-- UserAvatar con 3 tamaños -->
-    <div class="flex items-center gap-3">
-      <UserAvatar :name="yo.name" :src="yo.avatar_url" :size="64" />
-      <UserAvatar :name="yo.name" :src="yo.avatar_url" />
-      <UserAvatar name="Sin Foto" />
-    </div>
-
-    <!-- CommentList con comentarios y vacía -->
-    <CommentList :comments="comentarios" />
-    <CommentList :comments="[]" />
+    <PostCard
+      v-for="post in posts"
+      :key="post.id"
+      :post="post"
+      @like="handleLike"
+    />
   </div>
 </template>
